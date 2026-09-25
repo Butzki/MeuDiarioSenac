@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\diario.data\diario.data.csproj" />
-    <ProjectReference Include="..\diario.model\diario.model.csproj" />
+    <ProjectReference Include="..\Diario.Data\Diario.Data.csproj" />
+    <ProjectReference Include="..\Diario.Model\Diario.Model.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
-    <ProjectReference Include="..\diario.service\diario.service.csproj" />
+    <ProjectReference Include="..\Diario.Service\Diario.Service.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

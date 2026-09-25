@@ -17,9 +17,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\diario.business\diario.business.csproj" />
-    <ProjectReference Include="..\diario.data\diario.data.csproj" />
-    <ProjectReference Include="..\diario.service\diario.service.csproj" />
+    <ProjectReference Include="..\Diario.Business\Diario.Business.csproj" />
+    <ProjectReference Include="..\Diario.Data\Diario.Data.csproj" />
+    <ProjectReference Include="..\Diario.Service\Diario.Service.csproj" />
   </ItemGroup>
 
 </Project>
