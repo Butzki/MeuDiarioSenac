@@ -20,7 +20,11 @@
         <button type="submit" class="btn-submit">Entrar</button>
     </form>
 
+    @if (mensagem) {
+        <p class="login-mensagem">{{ mensagem }}</p>
+    }
+
     <div class="login-footer">
-        <p>Não tem uma conta? <a href="#">Cadastre-se</a></p>
+        <p>Não tem uma conta? Preencha os campos e <a href="#" (click)="$event.preventDefault(); cadastrar()">Cadastre-se</a></p>
     </div>
 </div>

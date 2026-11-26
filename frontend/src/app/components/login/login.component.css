@@ -119,6 +119,13 @@
     transform: scale(0.97);
 }
 
+.login-mensagem {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--cor-destaque);
+}
+
 .login-footer {
     text-align: center;
     margin-top: 1.5rem;

@@ -5,18 +5,29 @@ import { Observable } from "rxjs";
 @Injectable ({
     providedIn: 'root'
 })
- 
+
 export class AutenticacaoService {
-    private token: string | null = null;
+    private readonly apiUrl = '/api/usuarios';
 
     constructor(private http: HttpClient) { }
 
-    login(nome: string): Observable<string> {
-        return this.http.post('http://localhost:5109/login/auth', { nome }, { responseType: 'text'});
+    login(nome: string, senha: string): Observable<{ token: string }> {
+        return this.http.post<{ token: string }>(`${this.apiUrl}/login`, { nome, senha });
     }
-        salvarToken(token: string): void {
-            this.token = token;
-            localStorage.setItem('token', token);
-        
+
+    registrar(nome: string, senha: string): Observable<string> {
+        return this.http.post<string>(`${this.apiUrl}/registrar`, { nome, senha });
+    }
+
+    salvarToken(token: string): void {
+        localStorage.setItem('token', token);
+    }
+
+    obterToken(): string | null {
+        return typeof localStorage === 'undefined' ? null : localStorage.getItem('token');
+    }
+
+    sair(): void {
+        localStorage.removeItem('token');
     }
 }

@@ -49,6 +49,8 @@ header {
   border-radius: 50%;
   background: var(--gradiente);
   box-shadow: 0 0 0 3px rgba(150, 55, 150, 0.2);
+  border: none;
+  cursor: pointer;
 }
 
 main {

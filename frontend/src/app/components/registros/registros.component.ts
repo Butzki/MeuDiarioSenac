@@ -2,8 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { CardRegistroComponent } from './card-registro/card-registro.component';
 import { Registro } from './card-registro/Registro';
 import { NgFor } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { retry, throwError, timer } from 'rxjs';
+import { AutenticacaoService } from '../../services/autenticacao.service';
 
 @Component({
   selector: 'app-registros',
@@ -14,17 +17,25 @@ import { FormsModule } from '@angular/forms';
 })
 export class RegistrosComponent implements OnInit {
 
-  private readonly apiUrl = 'http://localhost:4200/api/registros';
+  private readonly apiUrl = '/api/registros';
 
   registrosOrigem: Registro[] = [];
   modalSolicitado: boolean = false;
 
   novoRegistro: Registro = this.criarRegistroVazio();
 
-  constructor(private _http: HttpClient) {}
+  constructor(private _http: HttpClient, private autenticacaoService: AutenticacaoService, private router: Router) {}
 
   ngOnInit(): void {
-    this._http.get<Registro[]>(this.apiUrl, { transferCache: false }).subscribe({
+    this._http.get<Registro[]>(this.apiUrl, { transferCache: false }).pipe(
+      retry({
+        count: 3,
+        delay: (erro: HttpErrorResponse, tentativa: number) =>
+          erro.status === 0 || erro.status >= 500
+            ? timer(500 * 2 ** tentativa)
+            : throwError(() => erro)
+      })
+    ).subscribe({
       next: (registros) => {
         this.registrosOrigem = registros;
       },
@@ -36,9 +47,8 @@ export class RegistrosComponent implements OnInit {
 
   adicionarRegistro(): void {
     const corpo = {
-      ...this.novoRegistro,
-      data: this.dataLocalAtual(),
-      usuarioId: 1
+      titulo: this.novoRegistro.titulo,
+      conteudo: this.novoRegistro.conteudo
     };
 
     this._http.post<Registro>(this.apiUrl, corpo).subscribe({
@@ -53,20 +63,16 @@ export class RegistrosComponent implements OnInit {
     });
   }
 
+  sair(): void {
+    this.autenticacaoService.sair();
+    this.router.navigate(['/login']);
+  }
+
   private criarRegistroVazio(): Registro {
     return {
       titulo: '',
       data: new Date(),
       conteudo: ''
     };
-  }
-
-  // Data/hora local (sem "Z"), para a validação "data atual" do back não
-  // ser afetada pela conversão para UTC.
-  private dataLocalAtual(): string {
-    const agora = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}` +
-           `T${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
   }
 }
