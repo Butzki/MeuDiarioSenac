@@ -2,8 +2,6 @@
 
 Aplicação full-stack para gerenciamento de um diário pessoal, com autenticação de usuários e CRUD completo de registros. O back-end é construído em C#/.NET com arquitetura em camadas, persistência via Entity Framework Core (MySQL) e exposto tanto por uma aplicação de console quanto por uma Web API. O front-end é construído em Angular e consome a Web API.
 
-> O front-end era mantido no repositório [DiarioFront](https://github.com/Butzki/DiarioFront) e foi incorporado na pasta `frontend/` deste repositório, com o histórico de commits preservado (`git subtree`).
-
 ## Tecnologias
 
 | Tecnologia | Uso neste projeto |
@@ -69,7 +67,7 @@ frontend/src/app/
 - Cadastro e autenticação de usuários (`POST /usuarios/registrar`, `POST /usuarios/login`)
 - **Senhas armazenadas com hash** (`PasswordHasher` do ASP.NET Core Identity) — o banco nunca guarda a senha em texto puro, e a verificação no login compara o hash
 - Geração de token JWT com claims (`ClaimTypes.NameIdentifier`, `ClaimTypes.Name`) — o `usuarioId` usado em todas as operações de registro vem do token validado, **nunca** de um parâmetro de URL ou do corpo da requisição, evitando acesso indevido a dados de outro usuário (IDOR)
-- **Data do registro atribuída automaticamente pelo servidor** (`DateTime.Now`, no momento da criação e da edição), não pelo cliente — elimina problemas de fuso horário/relógio divergente e a necessidade de o cliente calcular ou validar a data
+- **Data do registro atribuída automaticamente pelo servidor** (`DateTime.Now`, no momento da criação e da edição), não pelo cliente — evita divergência de fuso horário/relógio e dispensa o cliente de calcular ou validar a data
 - **DTOs** para entrada e saída da API — o cliente só consegue enviar `titulo`/`conteudo` (registros) e `nome`/`senha` (usuários); `id`, `data` e `usuarioId` enviados no corpo são descartados (proteção contra over-posting)
 - Validações de regra de negócio antes de qualquer persistência (título obrigatório/máx. 50 caracteres, conteúdo máx. 3000 caracteres; nome de usuário obrigatório/máx. 50 caracteres, senha mínima de 6 caracteres)
 - Middleware global de tratamento de exceções: `ArgumentException` (erro de validação de negócio) vira `400` com a mensagem explicando o motivo; qualquer outra exceção não tratada vira `500` genérico, sem detalhes internos expostos
@@ -223,7 +221,7 @@ Para quem está começando em C#/.NET e Angular, estes são os padrões que este
 - **Credenciais sensíveis fora do código** (User Secrets local, nunca commitadas) — cada máquina configura as suas.
 - **Retry só em operações seguras de repetir**: o front repete apenas a listagem (`GET`), nunca a criação (`POST`), para não duplicar registros.
 - **Migrations como histórico versionado do banco**, nunca alterar uma tabela manualmente fora desse fluxo.
-- **Nenhuma biblioteca adicionada sem necessidade concreta** — o projeto evolui com o mínimo de dependências que resolve o problema atual (os pacotes adicionados para User Secrets e hash de senha são oficiais da Microsoft).
+- **Nenhuma biblioteca adicionada sem necessidade concreta** — o projeto evolui com o mínimo de dependências que resolve o problema atual (os pacotes de User Secrets e hash de senha são oficiais da Microsoft).
 - **Standalone components com `imports` explícito** — cada componente declara exatamente do que depende, sem módulo compartilhado escondendo a dependência real.
 - **Um componente, uma pasta, com seu próprio `.ts`/`.html`/`.css`/`.spec.ts`** — fácil de localizar e isolar.
 - **Interface TypeScript para o modelo de dados** (`Registro.ts`) em vez de usar objetos soltos (`any`) — o editor avisa em tempo de escrita se um campo estiver errado.
@@ -234,8 +232,6 @@ Para quem está começando em C#/.NET e Angular, estes são os padrões que este
 
 Resumo rápido do que ainda falta:
 
-- A senha do MySQL e a chave JWT usadas antes da migração para User Secrets continuam visíveis no histórico do Git — devem ser trocadas por valores novos em qualquer ambiente que ainda as use
-- Contas criadas antes do hash de senha precisam ser recriadas (o login compara hash, não texto puro)
 - Front-end ainda não permite editar nem remover registros (os endpoints `PUT`/`DELETE` já existem no back)
 - Specs do front-end ainda vazios e nenhum teste automatizado no back-end
 - Sem documentação interativa da API (OpenAPI), sem pipeline de CI e sem `docker-compose` para subir banco + API com um comando
