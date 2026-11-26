@@ -1,19 +1,19 @@
 using System.Security.Claims;
 using System.Text;
-using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.ConfigureHttpJsonOptions(options =>
-{
-    options.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
-});
-
 var jwtSettings = builder.Configuration.GetSection("JWTSettings");
-var chaveSecretaBytes = Encoding.ASCII.GetBytes(jwtSettings["SecretKey"]!);
+var chaveSecreta = jwtSettings["SecretKey"]
+    ?? throw new InvalidOperationException(
+        "Chave 'JWTSettings:SecretKey' não configurada. " +
+        "Em desenvolvimento, configure via 'dotnet user-secrets'. " +
+        "Em produção, defina a variável de ambiente JWTSettings__SecretKey.");
+var chaveSecretaBytes = Encoding.ASCII.GetBytes(chaveSecreta);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -31,6 +31,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = 429;
+    options.AddPolicy("usuarios", context => RateLimitPartition.GetTokenBucketLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+        _ => new TokenBucketRateLimiterOptions
+        {
+            TokenLimit = 5,
+            TokensPerPeriod = 1,
+            ReplenishmentPeriod = TimeSpan.FromSeconds(10)
+        }));
+});
 
 var app = builder.Build();
 
@@ -55,16 +68,17 @@ app.Use(async (context, next) =>
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
-var usuariosGroup = app.MapGroup("/usuarios");
+var usuariosGroup = app.MapGroup("/usuarios").RequireRateLimiting("usuarios");
 
-usuariosGroup.MapPost("/registrar", ([FromBody] Usuario usuario) =>
+usuariosGroup.MapPost("/registrar", ([FromBody] UsuarioDto usuario) =>
 {
     new UsuarioService().RegistrarUsuario(usuario.Nome, usuario.Senha);
     return Results.Ok("Usuário registrado com sucesso!");
 });
 
-usuariosGroup.MapPost("/login", ([FromBody] Usuario usuario) =>
+usuariosGroup.MapPost("/login", ([FromBody] UsuarioDto usuario) =>
 {
     var usuarioAutenticado = new UsuarioService().AutenticarUsuario(usuario.Nome, usuario.Senha);
     var token = new TokenService(builder.Configuration).GerarToken(usuarioAutenticado);
@@ -75,26 +89,29 @@ var registrosGroup = app.MapGroup("/registros").RequireAuthorization();
 
 int ObterUsuarioId(ClaimsPrincipal user) => int.Parse(user.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 
+RegistroResponseDto ParaResposta(Registro registro) => new(registro.Id, registro.Titulo, registro.Data, registro.Conteudo);
+
 registrosGroup.MapGet("/", (ClaimsPrincipal user) =>
 {
-    return new RegistroService().ListarRegistros(ObterUsuarioId(user));
+    return new RegistroService().ListarRegistros(ObterUsuarioId(user)).Select(ParaResposta);
 });
 
 registrosGroup.MapGet("/{id}", (int id, ClaimsPrincipal user) =>
 {
     var registro = new RegistroService().BuscarPorId(id, ObterUsuarioId(user));
-    return registro is null ? Results.NotFound() : Results.Ok(registro);
+    return registro is null ? Results.NotFound() : Results.Ok(ParaResposta(registro));
 });
 
-registrosGroup.MapPost("/", ([FromBody] Registro registro, ClaimsPrincipal user) =>
+registrosGroup.MapPost("/", ([FromBody] RegistroDto dto, ClaimsPrincipal user) =>
 {
+    var registro = new Registro { Titulo = dto.Titulo, Conteudo = dto.Conteudo };
     new RegistroService().AdicionarRegistro(registro, ObterUsuarioId(user));
-    return Results.Ok("Registro inserido com sucesso!");
+    return Results.Created($"/registros/{registro.Id}", ParaResposta(registro));
 });
 
-registrosGroup.MapPut("/{id}", (int id, [FromBody] Registro registro, ClaimsPrincipal user) =>
+registrosGroup.MapPut("/{id}", (int id, [FromBody] RegistroDto dto, ClaimsPrincipal user) =>
 {
-    registro.Id = id;
+    var registro = new Registro { Id = id, Titulo = dto.Titulo, Conteudo = dto.Conteudo };
     var atualizado = new RegistroService().AtualizarRegistro(registro, ObterUsuarioId(user));
     return atualizado ? Results.Ok("Registro atualizado com sucesso!") : Results.NotFound();
 });

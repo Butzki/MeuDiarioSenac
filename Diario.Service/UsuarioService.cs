@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Identity;
+
 public class UsuarioService
 {
     private readonly UsuarioBusiness usuarioBusiness = new UsuarioBusiness();
     private readonly UsuarioDAO usuarioDAO = new UsuarioDAO();
+    private readonly PasswordHasher<Usuario> passwordHasher = new PasswordHasher<Usuario>();
 
     public void RegistrarUsuario(string nome, string senha)
     {
@@ -16,9 +19,9 @@ public class UsuarioService
 
         var usuario = new Usuario
         {
-            Nome = nome,
-            Senha = senha
+            Nome = nome
         };
+        usuario.Senha = passwordHasher.HashPassword(usuario, senha);
 
         usuarioDAO.Inserir(usuario);
     }
@@ -26,7 +29,7 @@ public class UsuarioService
     public Usuario AutenticarUsuario(string nome, string senha)
     {
         var usuario = usuarioDAO.BuscarPorNome(nome);
-        if (usuario == null || usuario.Senha != senha)
+        if (usuario == null || passwordHasher.VerifyHashedPassword(usuario, usuario.Senha, senha) == PasswordVerificationResult.Failed)
         {
             throw new ArgumentException("Usuário ou senha inválidos.");
         }

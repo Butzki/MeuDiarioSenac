@@ -1,15 +1,26 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
-public class MeuDiarioSENACContext : DbContext 
+public class MeuDiarioSENACContext : DbContext
 {
     public DbSet<Registro> Registros {get; set;}
     public DbSet<Usuario> Usuarios {get; set;}
 
-    private readonly string ConnectionString = "server=localhost;database=MeuDiarioSenac;uid=root;pwd=***REMOVED***";
-
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseMySql(ConnectionString, ServerVersion.AutoDetect(ConnectionString));
+        var config = new ConfigurationBuilder()
+            .AddUserSecrets<MeuDiarioSENACContext>()
+            .AddEnvironmentVariables()
+            .Build();
+
+        var connectionString = config.GetConnectionString("Default")
+            ?? throw new InvalidOperationException(
+                "Connection string 'ConnectionStrings:Default' não configurada. " +
+                "Em desenvolvimento, configure via 'dotnet user-secrets'. " +
+                "Em produção, defina a variável de ambiente ConnectionStrings__Default.");
+
+        optionsBuilder.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
+            mysql => mysql.EnableRetryOnFailure());
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
