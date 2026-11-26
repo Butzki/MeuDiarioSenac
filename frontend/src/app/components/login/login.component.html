@@ -1,0 +1,26 @@
+<div class="login-container">
+    <div class="login-header">
+        <h1>Meu Diário</h1>
+        <p>Faça login para acessar sua conta</p>
+    </div>
+
+    <form (ngSubmit)="autenticar()">
+        <div class="input-group">
+            <label for="usuario">Usuário</label>
+            <input type="text" id="usuario" name="usuario" placeholder="Digite seu usuário"
+                   autocomplete="username" required [(ngModel)]="nome">
+        </div>
+
+        <div class="input-group">
+            <label for="password">Senha</label>
+            <input type="password" id="password" name="password" placeholder="********"
+                   autocomplete="current-password" required [(ngModel)]="senha">
+        </div>
+
+        <button type="submit" class="btn-submit">Entrar</button>
+    </form>
+
+    <div class="login-footer">
+        <p>Não tem uma conta? <a href="#">Cadastre-se</a></p>
+    </div>
+</div>
