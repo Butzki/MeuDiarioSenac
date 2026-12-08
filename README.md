@@ -4,7 +4,7 @@ Aplicação full-stack de diário pessoal, com cadastro e login de usuários e C
 
 ## Sobre
 
-Trabalho da disciplina de Desenvolvimento de Sistemas, feito em turma no SENAC. Aprendemos a trabalhar em conjunto, de forma básica, testando cada implementação: começamos por uma interface no terminal, depois criamos as migrations para persistir os dados, o front-end e a integração com a API. Em seguida testamos a API e as regras de negócio no back e no front, e estudamos os conceitos dos objetos usados no projeto.
+Trabalho da disciplina de Desenvolvimento de Sistemas no SENAC. Toda a turma desenvolvia o mesmo sistema, cada um no seu projeto, com apoio dos colegas e do professor em tempo real. Aprendemos a trabalhar em conjunto, de forma básica, testando cada implementação: começamos por uma interface no terminal, depois criamos as migrations para persistir os dados, o front-end e a integração com a API. Em seguida testamos a API e as regras de negócio no back e no front, e estudamos os conceitos dos objetos usados no projeto.
 
 O resultado é um sistema que recebe os dados do usuário, confere se eles seguem as regras e os mantém salvos. O tema de diário é o contexto do exercício; a mesma estrutura serviria para outros tipos de cadastro.
 
@@ -189,7 +189,7 @@ No front, preencha usuário e senha, clique em "Cadastre-se" e depois em "Entrar
 ## Pendências conhecidas
 
 - O front-end ainda não permite editar nem remover registros (os endpoints `PUT`/`DELETE` já existem no back)
-- Os testes do front-end são os gerados pelo Angular e precisam ser atualizados (3 de 6 falham); o back-end ainda não tem testes automatizados
+- Os testes do front-end só verificam se cada componente abre; faltam testes das regras e das chamadas à API. O back-end ainda não tem testes automatizados
 - Falta documentação da API (OpenAPI), pipeline de CI e `docker-compose` para subir banco e API juntos
 - O `DbContext` é criado com `new` dentro de cada DAO, em vez de usar injeção de dependência
 
