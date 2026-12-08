@@ -186,13 +186,6 @@ npm start
 
 No front, preencha usuário e senha, clique em "Cadastre-se" e depois em "Entrar". As chamadas para `/api` são redirecionadas para a WebApi pelo proxy em `frontend/src/proxy.conf.json`.
 
-## Pendências conhecidas
-
-- O front-end ainda não permite editar nem remover registros (os endpoints `PUT`/`DELETE` já existem no back)
-- Os testes do front-end só verificam se cada componente abre; faltam testes das regras e das chamadas à API. O back-end ainda não tem testes automatizados
-- Falta documentação da API (OpenAPI), pipeline de CI e `docker-compose` para subir banco e API juntos
-- O `DbContext` é criado com `new` dentro de cada DAO, em vez de usar injeção de dependência
-
 ## Autor
 
 Fernando Butzki ([LinkedIn](https://www.linkedin.com/in/fernandobutzki/))
